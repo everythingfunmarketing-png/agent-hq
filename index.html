@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Agent HQ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Agent HQ"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#0a0a0c"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<style>*{box-sizing:border-box}html{background:#0a0a0c;color:#f4f3f8;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px}
+form{width:min(340px,100%);display:grid;gap:14px}img{width:76px;height:76px;border-radius:19px;margin-bottom:8px}h1{font-size:32px;line-height:1.1;letter-spacing:-.03em;font-weight:620;margin:0}p{margin:0;color:#a9a7b5}
+input[type=password],input[type=text]{width:100%;height:52px;border:0;border-radius:14px;background:#17161c;box-shadow:inset 0 0 0 1px #34313f;color:#fff;font-size:17px;padding:0 16px}input:focus-visible,button:focus-visible{outline:2px solid #a993f5;outline-offset:2px}
+label.k{display:flex;align-items:center;gap:11px;min-height:44px;color:#cbc9d6}label.k input{width:21px;height:21px;accent-color:#a993f5;margin:0}
+button{height:52px;border:0;border-radius:26px;background:#f4f3f8;color:#111016;font:600 16.5px/1 inherit;font-family:inherit;font-size:16.5px;font-weight:600}button:disabled{opacity:.55}#e{min-height:23px;color:#ff9c82}</style></head>
+<body><form id="f"><div><img src="icon.png" alt=""><h1>Agent HQ</h1></div><p>Type your password to unlock it.</p><input type="text" name="username" value="Agent HQ" autocomplete="username" hidden><input id="p" type="password" autocomplete="current-password" aria-label="Password" required autofocus><label class="k"><input id="k" type="checkbox" checked>Stay unlocked on this device</label><button id="b">Unlock</button><p id="e" role="alert"></p></form>
+<script>
+(()=>{
+const REPO='everythingfunmarketing-png/agent-hq',SALT='0DqAEmjCgk8b4gHrQvnaig==',ITER=1500000,CLAUDE='https://claude.ai/artifact/7piA62Q6kFapt3SsDGoqE8';
+const $=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const idb=(m,f)=>new Promise((y,n)=>{const r=indexedDB.open('agenthq',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>n(r.error);r.onsuccess=()=>{const t=r.result.transaction('k',m),q=f(t.objectStore('k'));t.oncomplete=()=>y(q.result);t.onerror=()=>n(t.error)}});
+const derive=async p=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(SALT),iterations:ITER},await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);
+const open_=async(k,buf)=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},k,buf.slice(12)));
+const unzip=async u=>new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+const get=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw Object.assign(new Error('net '+r.status),{net:r.status});return r.arrayBuffer()};
+const data=async k=>{const o=JSON.parse(await unzip(await open_(k,await get(`https://api.github.com/repos/${REPO}/contents/d.bin?ref=data`,{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json'}})))),t=Math.max(0,...Object.entries(o.docs).filter(e=>e[0].startsWith('state/chat_')).map(e=>+e[1].at||0));if(t&&!(o.docs['settings/linkseen']?.at>t))o.docs['settings/linkseen']={at:t};return o};
+async function start(k){
+  const app=await unzip(await open_(k,await get('app.bin',{cache:'no-cache'})));let d={at:0,docs:{}};try{d=await data(k)}catch(e){if(!e.net&&e.name!=='TypeError')throw e}
+  const subs=new Set,own={};let D=d.docs,at=d.at,url={},want=new Set;const fire=()=>subs.forEach(f=>f()),all=()=>({...D,...own}),snap=p=>{const v=all()[p];return{id:p.split('/').pop(),exists:v!==undefined,data:()=>v,metadata:{fromCache:false}}};
+  const PX='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7#';
+  window.__hqPic=id=>{if(url[id])return url[id];if(!want.has(id)){want.add(id);get(`https://raw.githubusercontent.com/${REPO}/data/p/${id}.bin`).then(b=>open_(k,b)).then(u=>{url[id]=URL.createObjectURL(new Blob([u],{type:'image/jpeg'}));document.querySelectorAll('img').forEach(i=>{if(i.src.endsWith('#'+id))i.src=url[id]})}).catch(()=>setTimeout(()=>want.delete(id),6e4))}return PX+id};
+  const no=()=>{let s=document.getElementById('hqno');if(!s){s=document.createElement('div');s.id='hqno';s.setAttribute('role','dialog');s.style.cssText='position:fixed;z-index:99;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:440px;margin:auto;padding:18px;border-radius:20px;background:#211d2d;box-shadow:inset 0 0 0 1px #57497f,0 20px 60px #000;color:#fff;font-size:15.5px;line-height:1.45';const t=document.createElement('p');t.style.margin='0 0 14px';t.textContent='This link is for looking. To send or approve, open Agent HQ in Claude.';const a=document.createElement('a');a.href=CLAUDE;a.target='_blank';a.rel='noopener';a.textContent='Open in Claude';a.style.cssText='display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:22px;background:#f4f3f8;color:#111016;font-weight:600;text-decoration:none';const x=document.createElement('button');x.textContent='Close';x.style.cssText='height:44px;padding:0 16px;border:0;background:none;color:#cbc9d6;font:inherit';x.onclick=()=>s.remove();s.append(t,a,x);document.body.append(s)}throw Object.assign(new Error('Open Agent HQ in Claude to do this.'),{code:'not_granted'})};
+  const doc=p=>({onSnapshot(f){const g=()=>f(snap(p));subs.add(g);setTimeout(g);return()=>subs.delete(g)},async get(){return snap(p)},async set(v){if(/^settings\/(seen|health|sendlog|notify|desk|live|web)/.test(p)){own[p]=v;return}no()},async update(){no()},async delete(){no()}});
+  const db={doc,collection:c=>({onSnapshot(f){const g=()=>f({docs:Object.keys(all()).filter(q=>q.startsWith(c+'/')).map(snap)});subs.add(g);setTimeout(g);return()=>subs.delete(g)},async add(){no()}})};
+  window.claude={use:async n=>n==='db'?db:null};window.__hqWeb=true;
+  let busy=false;const more=async()=>{if(busy||document.hidden)return;busy=true;try{const n=await data(k);if(n.at>at){at=n.at;D=n.docs;fire()}}catch{}busy=false};
+  document.open();document.write(app);document.close();setInterval(more,18e4);let last=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>3e4){last=Date.now();more()}});
+}
+const say=t=>{$('e').textContent=t},busy=b=>{$('b').disabled=b;$('b').textContent=b?'Unlocking…':'Unlock'};
+$('f').onsubmit=async e=>{e.preventDefault();busy(true);say('');try{const k=await derive($('p').value);await open_(k,await get('app.bin',{cache:'no-cache'}));if($('k').checked)await idb('readwrite',s=>s.put(k,'key')).catch(()=>{});await start(k)}catch(x){busy(false);say(x.net||x.name==='TypeError'?'No connection. Try again.':'That password is not right.');$('p').select?.()}};
+(async()=>{try{const k=await idb('readonly',s=>s.get('key'));if(k){busy(true);await start(k)}}catch(x){busy(false);if(x.name==='OperationError')idb('readwrite',s=>s.delete('key')).catch(()=>{})}})();
+})();
+</script></body></html>
